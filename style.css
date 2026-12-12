@@ -105,7 +105,10 @@ dialog::backdrop{background:#27150775;backdrop-filter:blur(5px)}
 #folio{--tint:#884b26;display:flex;align-items:center;justify-content:center;gap:8vw;background:radial-gradient(ellipse at 35% 50%,#ffedc7,transparent 60%),#ead1a0;isolation:isolate}
 #folio:before{content:'';position:absolute;inset:0;background:url("assets/map.webp") no-repeat center 49%/167% 144%;opacity:.58;mix-blend-mode:multiply;z-index:-2}
 #folio:after{content:"";position:absolute;inset:2.5vmin;border:1px solid #7d532783;outline:1px solid #7d532734;outline-offset:5px;pointer-events:none}
-#folio[data-id=thought]{--tint:#34514c}
+#folio[data-id=thought]{--tint:#34514c;background:#071826}
+#folio[data-id=thought]:after,#folio[data-id=thought] .legend,#folio[data-id=thought] .plate,#folio[data-id=thought]>small{display:none}
+#atlas-painting{position:absolute;inset:0;border:0;width:100%;height:100%}
+#folio[data-id=thought] .back{top:max(74px,calc(env(safe-area-inset-top) + 56px));left:clamp(12px,3vw,52px);height:32px;color:#ffe6bb;font:13px system-ui;letter-spacing:.04em;gap:6px;background:#0b1223ba;padding:0 10px;border:1px solid #d1b8845c;border-radius:3px}
 #folio[data-id=games]{--tint:#87321d}
 #folio[data-id=cinema]{--tint:#1c4650}
 #folio .back{position:absolute;top:max(5%,22px);left:5%;letter-spacing:.15em;display:flex;gap:14px;align-items:center;height:46px;font-weight:600;z-index:1}

@@ -79,6 +79,7 @@
     return location.hash.startsWith('#/') && links.has(id) && links.get(id).href==='#/'+id?id:''
   }
   function show(id){
+    if(active==='thought'&&id!=='thought')$('#atlas-painting')?.remove()
     if(active==='cinema' && id!=='cinema')window.AtlasCinema.remove()
     if(active==='music' && id!=='music')window.AtlasLake.remove()
     active=id
@@ -88,7 +89,24 @@
       folio.dataset.id=id
       if(id==='cinema')window.AtlasCinema.mount(folio,{quiet:limited(),audio})
       else if(id==='music')window.AtlasLake.mount(folio,{quiet:limited()})
-      else $('.plate').replaceChildren(art(id,true))
+      else if(id==='thought'){
+        if(!$('#atlas-painting')){
+          const frame=document.createElement('iframe')
+          frame.id='atlas-painting';frame.title='画中世界';frame.allow='autoplay'
+          if(window.ATLAS_FLOW)frame.srcdoc=window.ATLAS_FLOW
+          else frame.src=location.protocol==='file:'?'painting/flow/dist/index.html':'/painting/'
+          frame.onload=()=>{
+            try{
+              const doc=frame.contentDocument
+              if(limited()&&doc?.querySelector('#motion[aria-pressed=true]'))doc.querySelector('#motion').click()
+              doc?.addEventListener('keydown',e=>{
+                if(e.key==='Escape'&&!doc.querySelector('dialog[open]')&&!doc.body.classList.contains('hide'))back()
+              },true)
+            }catch{}
+          }
+          folio.append(frame)
+        }
+      }else $('.plate').replaceChildren(art(id,true))
       $('#folio-title').textContent=link.name
       $('#folio-name').textContent=link.motif
       $('#folio-latin').textContent=link.latin
