@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-160 -160 320 320" width="320" height="320">
+  <defs>
+    <linearGradient id="spool-edge" x1=".18" y1="0" x2=".82" y2="1">
+      <stop stop-color="#fff1bc"/>
+      <stop offset=".12" stop-color="#c2873e"/>
+      <stop offset=".29" stop-color="#693211"/>
+      <stop offset=".48" stop-color="#ffcd6b"/>
+      <stop offset=".57" stop-color="#fff4bd"/>
+      <stop offset=".75" stop-color="#99521c"/>
+      <stop offset=".92" stop-color="#4c210d"/>
+      <stop offset="1" stop-color="#b57a32"/>
+    </linearGradient>
+    <linearGradient id="spool-face" x1=".21" y1="0" x2=".79" y2="1">
+      <stop stop-color="#ae6a2c"/>
+      <stop offset=".13" stop-color="#f0c16b"/>
+      <stop offset=".25" stop-color="#ffe6a1"/>
+      <stop offset=".39" stop-color="#cb8d3e"/>
+      <stop offset=".53" stop-color="#96501d"/>
+      <stop offset=".69" stop-color="#d79949"/>
+      <stop offset=".83" stop-color="#be7e31"/>
+      <stop offset="1" stop-color="#653818"/>
+    </linearGradient>
+    <linearGradient id="spool-bevel" x1=".27" y1="0" x2=".73" y2="1">
+      <stop stop-color="#45210e"/>
+      <stop offset=".28" stop-color="#7d3e18"/>
+      <stop offset=".53" stop-color="#ae6e2f"/>
+      <stop offset=".77" stop-color="#e3a355"/>
+      <stop offset="1" stop-color="#fff2b6"/>
+    </linearGradient>
+    <radialGradient id="spool-pin" cx=".32" cy=".23" r=".78">
+      <stop stop-color="#fffed5"/>
+      <stop offset=".22" stop-color="#f3c16a"/>
+      <stop offset=".56" stop-color="#975019"/>
+      <stop offset=".87" stop-color="#55260f"/>
+      <stop offset="1" stop-color="#d18d3e"/>
+    </radialGradient>
+    <radialGradient id="spool-film" cx=".6" cy=".67" r=".73">
+      <stop stop-color="#4c2915"/>
+      <stop offset=".48" stop-color="#2c160d"/>
+      <stop offset=".85" stop-color="#100b09"/>
+      <stop offset="1" stop-color="#080706"/>
+    </radialGradient>
+    <g id="spool-window">
+      <circle cy="-92" r="42" fill="url(#spool-bevel)" stroke="#683516" stroke-width="1.6"/>
+      <circle cy="-92" r="37.6" fill="url(#spool-film)" stroke="#140c08" stroke-width="2"/>
+      <!-- The exposed layers all share the centre of the reel. -->
+      <g fill="none" stroke-linecap="round">
+        <path d="M-17-55Q0-60 17-55M-26-60Q0-70 26-60M-32-67Q0-81 32-67M-35-75Q0-91 35-75M-36-84Q0-99 36-84M-35-94Q0-107 35-94M-32-104Q0-115 32-104M-27-114Q0-121 27-114" stroke="#996133" stroke-opacity=".7" stroke-width="1.5"/>
+        <path d="M-30-73Q-9-83 14-80M-23-66Q-4-73 9-71M-27-92Q-10-98 4-97M-26-101Q-12-105 4-104" stroke="#c18b50" stroke-opacity=".37" stroke-width="1.4"/>
+        <path d="M-35-99A36 36 0 0 1 34-103" stroke="#100906" stroke-width="4.5"/>
+        <path d="M-36-70A42 42 0 0 0 35-68" stroke="#ffe5a1" stroke-width="2.5"/>
+      </g>
+    </g>
+    <g id="spool-bolt">
+      <circle cy="-121" r="5.6" fill="#552811" stroke="#f3c36c" stroke-width="1.6"/>
+      <circle cy="-121" r="4.3" fill="url(#spool-pin)"/>
+      <path d="M-3-119L3-123" stroke="#41210e" stroke-width="1.6"/>
+    </g>
+  </defs>
+  <circle cy="3" r="154" fill="#120b08" stroke="#0b0706" stroke-width="2"/>
+  <circle cy="2" r="151" fill="#291a12" stroke="url(#spool-edge)" stroke-width="4"/>
+  <circle cy="-1" r="150" fill="url(#spool-edge)" stroke="#3e2010" stroke-width="2.6"/>
+  <circle cy="-1" r="143" fill="#231712" stroke="#ffdf98" stroke-width="2"/>
+  <circle r="138" fill="url(#spool-face)" stroke="#75421e" stroke-width="3"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-146-31A149 149 0 0 1-39-145M51 138A147 147 0 0 0 128 72" stroke="#fff3bd" stroke-width="3.3"/>
+    <path d="M-105-107A150 150 0 0 1-75-130" stroke="#ffffe3" stroke-width="4"/>
+    <path d="M-135-26A137 137 0 0 1 46-129M121 63A136 136 0 0 1 16 135" stroke="#ffda86" stroke-width="2.4"/>
+    <path d="M-111 102A151 151 0 0 0 28 148" stroke="#663516" stroke-width="2"/>
+  </g>
+  <path d="M0 0L-133-30A136 136 0 0 1-116-71ZM0 0L99-92A135 135 0 0 1 117-68ZM0 0L132 30A135 135 0 0 1 116 68Z" fill="#fff3a6" opacity=".18"/>
+  <g transform="rotate(-12)">
+    <use xlink:href="#spool-window"/>
+    <use xlink:href="#spool-window" transform="rotate(60)"/>
+    <use xlink:href="#spool-window" transform="rotate(120)"/>
+    <use xlink:href="#spool-window" transform="rotate(180)"/>
+    <use xlink:href="#spool-window" transform="rotate(240)"/>
+    <use xlink:href="#spool-window" transform="rotate(300)"/>
+  </g>
+  <g transform="rotate(18)">
+    <use xlink:href="#spool-bolt"/>
+    <use xlink:href="#spool-bolt" transform="rotate(60)"/>
+    <use xlink:href="#spool-bolt" transform="rotate(120)"/>
+    <use xlink:href="#spool-bolt" transform="rotate(180)"/>
+    <use xlink:href="#spool-bolt" transform="rotate(240)"/>
+    <use xlink:href="#spool-bolt" transform="rotate(300)"/>
+  </g>
+  <circle r="45" fill="url(#spool-bevel)" stroke="#6f3613" stroke-width="2"/>
+  <circle r="40" fill="#21150f" stroke="#c7823b" stroke-width="2"/>
+  <circle r="35" fill="none" stroke="#88663a" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <circle cy="2" r="30" fill="#080704"/>
+  <circle cy="-2" r="29" fill="url(#spool-edge)" stroke="#2c160a" stroke-width="2"/>
+  <circle cy="-2" r="23.5" fill="url(#spool-pin)" stroke="#ffe39a" stroke-width="1.6"/>
+  <circle cy="-2" r="14" fill="url(#spool-bevel)" stroke="#683813" stroke-width="1.8"/>
+  <path d="M-3-12V-16H3V-12A10.5 10.5 0 1 1-3-12Z" fill="#110d09"/>
+  <path d="M-23-15Q-15-29 2-28" fill="none" stroke="#fff9d9" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
