@@ -2,27 +2,20 @@
 (() => {
   const sheets = {
     games: [2042,770, [319,390,552], [958,390,552], [1654,385,766]],
-    thought:[2042,770,[326,366,718],[957,366,718],[1628,379,756]],
+    thought:[2042,912,[368,452,720],[959,452,720],[1623,489,838]],
     void:[2172,724,[364,362,720],[1083,362,720],[1803,362,720]],
     music:[2172,724,[382,369,704],[1087,369,704],[1797,369,704]],
   }
   // These sit on top of the engraving. The instrument turns around its hinge
   // and the strings, water and stars move independently of the paper.
   function motion(id, final){
-    if(id==='thought'){
-      const left=final.firstElementChild
-      left.classList.add('leaf-l')
-      const right=left.cloneNode()
-      right.classList.replace('leaf-l','leaf-r')
-      final.append(right)
-    }
     const fx = document.createElementNS('http://www.w3.org/2000/svg','svg')
     fx.setAttribute('class','breath')
     fx.setAttribute('viewBox','0 0 100 100')
     const d = {
       void:'<ellipse rx="20.9" ry="5.4" cx="50" cy="50" transform="rotate(-21 50 50)"/><circle cx="50" cy="50" r="16.5"/>',
       games:'<path d="M41 65Q46 74 43.8 85T45 90M44 64Q48 75 45.4 85T47 90M46 64Q48 77 47.2 88"/><ellipse cx="45" cy="90" rx="12" ry="2.1"/>',
-      thought:'<path d="M50 68 Q37 42 24 38 M50 68 Q65 46 78 44"/>',
+      thought:'<path d="M22 33 Q38 25 53 38 M23 56 Q39 48 56 59 M62 80 Q49 91 34 83"/>',
       music:Array.from({length:5},(_,i)=>'<path d="M'+(40+i*4.6)+' 24q2 8 0 20t0 21" style="animation-delay:-'+(i*.112)+'s"/>').join('')
     }
     fx.innerHTML=d[id];final.append(fx)

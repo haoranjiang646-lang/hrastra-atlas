@@ -37,9 +37,11 @@ h1{font:550 clamp(32px,min(5.25vw,8.5vh),120px)/1.02 var(--roman);text-transform
 [data-id=void] .sprite{background-image:url("assets/void.webp")}
 [data-id=music] .sprite{background-image:url("assets/music.webp")}
 [data-id=games] .sprite{background-image:url("assets/games.webp")}
-[data-id=thought] .sprite{background-image:url("assets/thought.webp")}
-[data-id=games] .sprite,[data-id=thought] .sprite{filter:brightness(1.2) contrast(1.11) saturate(.86);mask-image:radial-gradient(ellipse 52% 54%, black 74%,#000c 86%,transparent 100%)}
-[data-id=games] .frame:last-child .sprite,[data-id=thought] .frame:last-child .sprite{filter:brightness(1.14) contrast(1.14) saturate(1.12);mask-image:radial-gradient(ellipse 53% 55%,black 81%,transparent 100%)}
+[data-id=thought] .sprite{background-image:url("assets/thought.webp?v=b0739cbb")}
+[data-id=games] .sprite{filter:brightness(1.2) contrast(1.11) saturate(.86);mask-image:radial-gradient(ellipse 52% 54%, black 74%,#000c 86%,transparent 100%)}
+[data-id=games] .frame:last-child .sprite{filter:brightness(1.14) contrast(1.14) saturate(1.12);mask-image:radial-gradient(ellipse 53% 55%,black 81%,transparent 100%)}
+[data-id=thought] .sprite{filter:brightness(1.12) contrast(1.08) saturate(.94);mask-image:radial-gradient(ellipse 36% 52%,black 74%,#000b 87%,transparent 100%)}
+[data-id=thought] .frame:last-child .sprite{filter:brightness(1.08) contrast(1.08) saturate(1.08);mask-image:radial-gradient(ellipse 51% 52%,black 84%,#000a 93%,transparent 100%)}
 .portal.awake,.portal.flying{z-index:4}
 .awake .frame:first-child,.flying .frame:first-child{opacity:0}
 .awake .frame:nth-child(2),.flying .frame:nth-child(2){opacity:1;transform:scale(1.03);transition-duration:.15s}
@@ -48,7 +50,7 @@ h1{font:550 clamp(32px,min(5.25vw,8.5vh),120px)/1.02 var(--roman);text-transform
 @keyframes flash{0%{opacity:0}20%,43%{opacity:1}100%{opacity:0}}
 .flying .frame:last-child{transition-delay:0s;transition-duration:.14s}
 .awake[data-id=games] .frame:last-child,.awake[data-id=thought] .frame:last-child,.flying[data-id=games] .frame:last-child,.flying[data-id=thought] .frame:last-child{transform:scale(1.22)}
-.portal:before{content:"";position:absolute;inset:-20%;border-radius:50%;opacity:0;background:radial-gradient(#fff9d5 12%,#ffdc787a 45%,#ffaf3c00 68%);transition:opacity .3s}
+.portal:before{content:"";position:absolute;inset:-20%;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(#fff9d5 12%,#ffdc787a 45%,#ffaf3c00 68%);transition:opacity .3s}
 .portal.awake:before,.portal.flying:before{opacity:1}
 .tag{position:absolute;display:flex;align-items:center;flex-direction:column;left:50%;top:104%;transform:translateX(-50%);transition:transform .36s,color .36s;white-space:nowrap;text-shadow:0 1px 0 #fff2c2}
 .tag strong{font-size:clamp(16px,min(1.48vw,2.56vh),37px);letter-spacing:.28em;padding-left:.28em;font-weight:700;line-height:1.32}
@@ -197,11 +199,9 @@ html.reduced .awake .frame:nth-child(2){opacity:0}
 .awake[data-id=music] .breath>*{animation:strings .47s ease-in-out alternate infinite}
 @keyframes running-ink{to{stroke-dashoffset:-132}}
 @keyframes strings{from{transform:translateX(-.65px)}to{transform:translateX(.7px)}}
-.leaf-l{clip-path:inset(0 49.95% 0 0);transform:perspective(370px) rotateY(-69deg)}
-.leaf-r{clip-path:inset(0 0 0 49.95%);transform:perspective(370px) rotateY(69deg)}
-.leaf-l,.leaf-r{transition:transform .31s ease-in}
-.awake :is(.leaf-l,.leaf-r),.flying :is(.leaf-l,.leaf-r){transform:perspective(370px) rotateY(0);transition:transform .61s cubic-bezier(.21,.72,.17,1) .23s}
-.flying :is(.leaf-l,.leaf-r){transition-delay:0s;transition-duration:.21s}
+.portal[data-id=thought] .frame:last-child{clip-path:inset(0 0 0 56% round 6%);transform:translateX(6%) scale(1.02);transition:opacity .3s linear .16s,transform .6s cubic-bezier(.2,.76,.18,1) .16s,clip-path .62s cubic-bezier(.22,.78,.18,1) .18s}
+.portal[data-id=thought]:is(.awake,.flying) .frame:last-child{clip-path:inset(-8% -8% -8% -8% round 0%);transform:translateX(0) scale(1.22)}
+.portal[data-id=thought].flying .frame:last-child{transition-delay:0s;transition-duration:.16s}
 .portal[data-id=games] .frame:last-child{clip-path:inset(34% 16% 11% round 20%);transition-property:opacity,transform,clip-path}
 .portal[data-id=games]:is(.awake,.flying) .frame:last-child{clip-path:inset(-10% -10% -10% round 15%)}
 :is(.awake,.flying) .sparks{display:block}

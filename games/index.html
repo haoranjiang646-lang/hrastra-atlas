@@ -213,78 +213,276 @@
     c.restore();
   }
 
-  function thought(c, w, h, u, t, p) {
-    // Two skies separated by the undulating bevel of the looking-glass.
-    const reach = (.4 + .24 * t) * u, r = u * (.04 + .03 * t);
-    fill(c, radial(c, reach * .53, -r, u, '#3b6662', '#152f35', '#09191e', '#060c11'), w, h);
-    stars(c, w, h, t, 400);
-    haze(c, reach * .53, -r, r * 3.4, '#c3e5da50', '#bfe8d400');
-    oval(c, reach * .53, -r, r, r, '#e0dbb1');
-    oval(c, reach * .53 + .34 * r, -1.21 * r, .94 * r, .94 * r, '#365a57');
-    for (let i = 0; i < 3; i++) {
-      const d = r * (1.46 + i * .1);
-      c.beginPath();
-      c.arc(reach * .53, -r, d, .12 + t * .31, 4.65 + t * .31);
-      stroke(c, '#eadfa66e', i === 1 ? 1.33 : .66);
-    }
-    const bend = (f, a) => {
-      c.beginPath();
-      c.moveTo(f, -h);
-      c.bezierCurveTo(f + a, -h * .26, f - a, h * .26, f, h);
+  const scrollMedia = { cover: null, paper: null, loading: false, baked: null, bw: 0, bh: 0, bsrc: null };
+  function prime(id) {
+    if (id && id !== 'thought') return;
+    if (scrollMedia.loading || (scrollMedia.cover && scrollMedia.paper)) return;
+    scrollMedia.loading = true;
+    const cfg = window.ATLAS_PAINTING_MEDIA || {};
+    const loadOne = (key, src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        scrollMedia[key] = img;
+        if (key === 'cover') scrollMedia.bsrc = null;
+      };
+      img.src = src;
+      if (img.complete && img.naturalWidth > 0) scrollMedia[key] = img;
     };
-    const a = sin(t * 3.3 + .6) * .44 * u;
-    c.save();
-    bend(0, a); c.lineTo(-w, h); c.lineTo(-w, -h); c.closePath(); c.clip();
-    fill(c, radial(c, -reach * .53, -r, u, '#fff5ce', '#ebb46c', '#975138', '#39282a'), w, h);
-    oval(c, -reach * .53, -r, r, r, '#fffce4');
-    for (let i = 1; i <= 5; i++) {
-      oval(c, -reach * .53, -r, r * (1 + i * .21), r * (1 + i * .21), '#ffe8a781', .9);
+    loadOne('cover', cfg.cover || 'assets/painting-cover.webp');
+    loadOne('paper', cfg.paper || 'assets/painting-paper.webp');
+  }
+  if (window.ATLAS_PAINTING_MEDIA) prime('thought');
+
+  function coverRect(img, x, y, w, h) {
+    const iw = img.naturalWidth || 1920, ih = img.naturalHeight || 1080;
+    const scale = max(w / iw, h / ih);
+    const dw = iw * scale, dh = ih * scale;
+    return [x + (w - dw) * .5, y + (h - dh) * .5, dw, dh];
+  }
+
+  function bakedCover(W, H) {
+    const cover = scrollMedia.cover;
+    if (!cover || !cover.naturalWidth) return null;
+    if (scrollMedia.baked && scrollMedia.bw === W && scrollMedia.bh === H && scrollMedia.bsrc === cover) {
+      return scrollMedia.baked;
     }
-    // Galvanic curves on the sun's rim, like a gilded astrolabe.
-    for (let i = 0; i < 24; i++) {
-      const q = TAU * i / 24 + .37 * t;
-      const x = -reach * .53, y = -r;
-      c.beginPath();
-      c.moveTo(x + 1.48 * r * cos(q), y + 1.48 * r * sin(q));
-      const k = i % 2 ? 2.32 : 2.8;
-      c.bezierCurveTo(x + 1.81 * r * cos(q + .2), y + 1.81 * r * sin(q + .2),
-        x + 2 * r * cos(q - .12), y + 2 * r * sin(q - .12), x + k * r * cos(q), y + k * r * sin(q));
-      stroke(c, '#fff4c193', i % 2 ? .8 : 1.3);
-    }
-    c.restore();
-    texture(c, w, h, t * .17, .13);
-    for (let i = -12; i <= 12; i++) {
-      bend(i * u * .003, a + i * u * .028 * cos(t * 3));
-      stroke(c, i === 0 ? '#fff0b7' : '#ffeabe39', i === 0 ? 2 : 1.1);
-    }
-    const arch = u * (.14 + .34 * t + 1.98 * pow(t, 4));
-    const brass = gradient(c.createLinearGradient(-arch, 0, arch, 0),
-      ['#fbc779', '#805333', '#fff6b7', '#b78948', '#ffe4a0']);
-    for (const [f, color, width] of [[1.02, '#422a22', .105], [1, brass, .044], [.955, '#fff1bb', .007],
-      [1.079, brass, .009], [.908, '#f5d8a2b0', .004]]) {
-      oval(c, 0, 0, arch * f, arch * 1.32 * f, color, max(.8, width * arch));
-    }
-    for (let i = 0; i < 96; i++) {
-      const q = TAU * i / 96;
-      oval(c, cos(q) * arch * 1.044, sin(q) * arch * 1.32 * 1.044,
-        arch * .014, arch * .006, '#e5bf71', 0, q + Math.PI / 2);
-    }
-    // Folded leaves rotate about their stems, exposing the dark reverse.
-    for (let i = 0; i < 48; i++) {
-      const d = noise(i * 11), q = i * 19 + t * (1.6 + d * 3);
-      const x = (noise(i * 11 + 1) - .5) * w * (1.08 + t) + .086 * u * sin(q);
-      const y = (noise(i * 11 + 2) - .62 + t * (.17 + .33 * d)) * h * 1.45;
-      const size = u * (.004 + .019 * d * d) * (1 + .34 * t);
-      c.save(); c.translate(x, y); c.rotate(q);
-      c.scale(size, size * (.1 + .9 * abs(sin(q * 1.7))));
-      for (const side of [-1, 1]) {
-        c.beginPath(); c.moveTo(-1, 0); c.quadraticCurveTo(0, .94 * side, 1, -.13);
-        c.fillStyle = side > 0 ? (i % 3 ? '#f0be69' : '#bf5931') : (i % 3 ? '#9e6030' : '#6d3327');
-        c.fill();
-      }
+    const buf = scrollMedia.baked || document.createElement('canvas');
+    buf.width = W; buf.height = H;
+    const g = buf.getContext('2d', { alpha: false });
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    const [dx, dy, dw, dh] = coverRect(cover, 0, 0, W, H);
+    g.drawImage(cover, dx, dy, dw, dh);
+    scrollMedia.baked = buf;
+    scrollMedia.bw = W; scrollMedia.bh = H; scrollMedia.bsrc = cover;
+    return buf;
+  }
+
+  // Silky, zero-stutter organic scroll unfurl (no wooden rods, no per-frame blur/multiply loops):
+  // 0.04..0.24 continuous lift from portal onto warmly dimmed star-chart table;
+  // 0.06..0.64 ENTIRE fluid left-to-right unfurl completes unbroken BEFORE the p=0.68 seam!
+  // 0.64..0.78 hushed 100%-still full-bleed painting (cross-page navigation hides invisibly here);
+  // 0.78..1.00 Romanticist oil painting crystallizes & dissolves into the plunging 3D world.
+  function thought(c, w, h, p, x, y, back, W, H) {
+    prime('thought');
+    if (p <= .04 || p >= 1) return;
+    const baked = bakedCover(W, H);
+    const paper = scrollMedia.paper;
+    const lift = ease(.04, .24, p);
+    const liftOut = 1 - pow(1 - lift, 2.55);
+    const wake = ease(.78, 1, p);
+    const masterAlpha = ease(.04, .11, p) * (1 - wake * wake * (3 - 2 * wake));
+    if (masterAlpha <= .001) return;
+
+    // 1. Warm darkened antique table scrim behind the unfurling scroll (fades out once full-bleed).
+    const scrim = liftOut * (1 - ease(.60, .70, p));
+    if (scrim > .001) {
+      c.save();
+      c.globalAlpha = scrim * .78;
+      c.fillStyle = radial(c, w * .5, h * .5, hypot(w, h) * .68, '#261910', '#160e09', '#0b0704');
+      c.fillRect(0, 0, w, h);
       c.restore();
     }
-    fill(c, radial(c, 0, 0, u, '#ffeabb', '#d0b07c', '#826343'), w, h, .91 * ease(.52, .72, p));
+
+    // 2. Fast path during hushed stillness beat & 3D cross-dissolve (p >= 0.64):
+    // 100% razor-sharp still painting — zero moving geometry, zero mid-roll stutter!
+    if (p >= .64) {
+      c.save();
+      c.globalAlpha = masterAlpha;
+      if (baked) {
+        c.drawImage(baked, 0, 0, w, h);
+      } else {
+        c.fillStyle = radial(c, w * .48, h * .34, hypot(w, h) * .72, '#eef7f2', '#95c5c2', '#3c6a72', '#17323c');
+        c.fillRect(0, 0, w, h);
+      }
+      if (wake > 0 && !back) {
+        const flash = sin(wake * Math.PI);
+        if (flash > .005) {
+          c.globalCompositeOperation = 'screen';
+          c.globalAlpha = flash * .085;
+          c.fillStyle = radial(c, w * .5, h * .40, hypot(w, h) * .64, '#fff9f5', '#d6f2ec80', '#70b5b200');
+          c.fillRect(0, 0, w, h);
+        }
+      }
+      c.restore();
+      return;
+    }
+
+    // 3. Continuous smooth lift from portal into full-bleed viewport.
+    const px = Number.isFinite(x) ? x : w * .5;
+    const py = Number.isFinite(y) ? y : h * .5;
+    const scale = mix(.34, 1, liftOut);
+    const sheetW = w * scale;
+    const sheetH = h * scale;
+    const cx = mix(px, w * .5, liftOut);
+    const cy = mix(py, h * .5, liftOut);
+    const sx = cx - sheetW * .5;
+    const sy = cy - sheetH * .5;
+
+    // 4. Organic left-to-right silk unfurl curve: smooth start, fluid glide, feathery settle at u=1.
+    const raw = clamp((p - .06) / .58);
+    const sIn = raw * raw * (3 - 2 * raw);
+    const sOut = 1 - pow(1 - raw, 2.8);
+    const u = mix(.05, 1, mix(sIn, sOut, .45 * raw));
+    const remaining = clamp(1 - u);
+
+    // Graceful slight clockwise diagonal slant (top softly leads right, bottom trails left -> levels to 0 deg).
+    const angle = .078 * pow(remaining, 1.35);
+    const tanA = Math.tan(angle);
+    const halfH = sheetH * .5;
+    const leadShift = abs(halfH * tanA);
+
+    // Sleek, supple tapering paper curl width (never a stiff bulky pipe).
+    const baseSpan = min(sheetW, sheetH * 1.65);
+    const rollW = baseSpan * (.016 + .062 * pow(remaining, .78));
+    const layZone = rollW * 1.55;
+    // Glide the tilted curl + right shadow cleanly past the right edge as u -> 1.
+    const rollCx = sx + sheetW * u + ease(.86, 1, u) * (leadShift + rollW * 1.75);
+    // Gentle supple paper bow in the middle as the heavy sheet glides rightward.
+    const bow = min(rollW * .24, 14) * sin(raw * Math.PI) * remaining;
+
+    c.save();
+    c.globalAlpha = masterAlpha;
+
+    // Exact crease coordinates matching c.translate(rollCx, cy); c.rotate(angle):
+    // local (0, dy) maps to world (rollCx - dy * sin(angle), cy + dy * cos(angle)).
+    // So at world y = sy (dy = -halfH), x_top = rollCx + halfH * tanA; at y = sy + sheetH, x_bot = rollCx - halfH * tanA.
+    const topCrease = rollCx + halfH * tanA;
+    const botCrease = rollCx - halfH * tanA;
+    const clipRightTop = min(sx + sheetW, topCrease + 2);
+    const clipRightBot = min(sx + sheetW, botCrease + 2);
+
+    // 5. Crisp unrolled flat region of the painting (everything left of the curved laydown crease).
+    if (max(clipRightTop, clipRightBot) > sx + 1) {
+      c.save();
+      c.beginPath();
+      c.moveTo(sx, sy);
+      c.lineTo(clipRightTop, sy);
+      c.quadraticCurveTo(min(sx + sheetW, rollCx + bow + 2), cy, clipRightBot, sy + sheetH);
+      c.lineTo(sx, sy + sheetH);
+      c.closePath();
+      c.clip();
+
+      if (baked) {
+        c.drawImage(baked, sx, sy, sheetW, sheetH);
+      } else {
+        c.fillStyle = radial(c, sx + sheetW * .48, sy + sheetH * .34, hypot(sheetW, sheetH) * .72,
+          '#eef7f2', '#95c5c2', '#3c6a72', '#17323c');
+        c.fillRect(sx, sy, sheetW, sheetH);
+      }
+
+      // 6. Silky 3D paper-laydown lighting & curved highlight/shadow immediately behind the lip.
+      c.save();
+      c.translate(rollCx, cy);
+      c.rotate(angle);
+      const diagH = hypot(sheetW, sheetH);
+      // Soft arched studio sheen where the freshly unrolled canvas lays down flat,
+      // blending smoothly into a delicate contact shadow right under the paper curl.
+      const layGrad = c.createLinearGradient(-layZone * 1.6 + bow * .5, 0, bow + 3, 0);
+      layGrad.addColorStop(0, 'rgba(18, 12, 8, 0)');
+      layGrad.addColorStop(.30, 'rgba(255, 248, 232, 0.12)');
+      layGrad.addColorStop(.56, 'rgba(18, 12, 8, 0.06)');
+      layGrad.addColorStop(.82, 'rgba(14, 9, 6, 0.26)');
+      layGrad.addColorStop(.95, 'rgba(10, 6, 4, 0.44)');
+      layGrad.addColorStop(1, 'rgba(8, 5, 3, 0.56)');
+      c.fillStyle = layGrad;
+      c.fillRect(-layZone * 1.6, -diagH * .6, layZone * 1.6 + bow + 4, diagH * 1.2);
+      c.restore();
+
+      c.restore();
+    }
+
+    // 7. Sleek, tilted physical cotton-rag paper curl rolling effortlessly off to the right.
+    const visLeft = rollCx - leadShift;
+    if (rollW > 1 && visLeft < sx + sheetW + rollW * 2) {
+      c.save();
+      c.beginPath();
+      c.rect(sx - rollW, sy, sheetW + rollW * 3, sheetH);
+      c.clip();
+
+      c.translate(rollCx, cy);
+      c.rotate(angle);
+      const cylH = sheetH / max(.7, cos(angle)) + 24;
+      const cylTop = -cylH * .5;
+
+      // Soft airy shadow cast rightward over the antique star chart.
+      const rShad = rollW * 1.25;
+      const rg = c.createLinearGradient(rollW * .75 + bow * .5, 0, rollW + bow + rShad, 0);
+      rg.addColorStop(0, 'rgba(10, 6, 4, 0.50)');
+      rg.addColorStop(.38, 'rgba(12, 7, 4, 0.22)');
+      rg.addColorStop(.78, 'rgba(12, 7, 4, 0.05)');
+      rg.addColorStop(1, 'rgba(12, 7, 4, 0)');
+      c.fillStyle = rg;
+      c.fillRect(rollW * .6, cylTop, rShad + bow + rollW * .5, cylH);
+
+      // Sleek bowed parchment roll barrel with real cylindrical rolling paper grain.
+      c.save();
+      c.beginPath();
+      c.moveTo(0, cylTop);
+      c.lineTo(rollW, cylTop);
+      c.quadraticCurveTo(rollW + bow, 0, rollW, cylTop + cylH);
+      c.lineTo(0, cylTop + cylH);
+      c.quadraticCurveTo(bow, 0, 0, cylTop);
+      c.closePath();
+      c.clip();
+
+      c.fillStyle = '#e5d6b7';
+      c.fillRect(0, cylTop, rollW + bow + 2, cylH);
+
+      const phase = u * 3.6;
+      if (paper && paper.naturalWidth) {
+        const pw = paper.naturalWidth, ph = paper.naturalHeight;
+        const slices = 14;
+        const tileH = max(360, cylH * .55);
+        const spanW = rollW + bow;
+        for (let i = 0; i < slices; i++) {
+          const s0 = i / slices, s1 = (i + 1) / slices;
+          const arc0 = Math.acos(max(-1, min(1, 1 - s0 * 2))) / Math.PI;
+          const arc1 = Math.acos(max(-1, min(1, 1 - s1 * 2))) / Math.PI;
+          const u0 = ((arc0 * .48 + phase) % 1 + 1) % 1;
+          const spanU = max(.005, abs(arc1 - arc0) * .48);
+          const srcX = u0 * (pw - max(2, spanU * pw));
+          const srcW = max(1, min(pw - srcX, spanU * pw));
+          const dstX = s0 * spanW;
+          const dstW = (s1 - s0) * spanW + .8;
+          for (let ty = cylTop; ty < cylTop + cylH; ty += tileH) {
+            c.drawImage(paper, srcX, 0, srcW, ph, dstX, ty, dstW, tileH);
+          }
+        }
+      }
+
+      // Delicate rolling outer paper overlap seam (signals layered rolled cotton paper, zero rods).
+      const seamT = ((phase * 1.12 + .32) % 1 + 1) % 1;
+      if (seamT > .10 && seamT < .90) {
+        const seamX = (.5 - .5 * cos(seamT * Math.PI)) * rollW + bow * .45;
+        const seamShad = c.createLinearGradient(seamX, 0, seamX + rollW * .14, 0);
+        seamShad.addColorStop(0, 'rgba(46, 28, 15, 0.26)');
+        seamShad.addColorStop(.5, 'rgba(48, 30, 16, 0.08)');
+        seamShad.addColorStop(1, 'rgba(48, 30, 16, 0)');
+        c.fillStyle = seamShad;
+        c.fillRect(seamX, cylTop, rollW * .14, cylH);
+        c.fillStyle = 'rgba(255, 250, 234, 0.42)';
+        c.fillRect(seamX - 1, cylTop, 1.2, cylH);
+      }
+
+      // Airy upper-left studio raking light across the supple parchment curve.
+      const lit = c.createLinearGradient(0, 0, rollW + bow, 0);
+      lit.addColorStop(0, 'rgba(38, 24, 14, 0.34)');
+      lit.addColorStop(.14, 'rgba(255, 248, 230, 0.14)');
+      lit.addColorStop(.32, 'rgba(255, 252, 240, 0.48)');
+      lit.addColorStop(.52, 'rgba(238, 219, 182, 0.04)');
+      lit.addColorStop(.78, 'rgba(72, 46, 25, 0.34)');
+      lit.addColorStop(.94, 'rgba(34, 20, 11, 0.54)');
+      lit.addColorStop(1, 'rgba(116, 82, 48, 0.36)');
+      c.fillStyle = lit;
+      c.fillRect(0, cylTop, rollW + bow + 2, cylH);
+      c.restore();
+
+      c.restore();
+    }
+
+    c.restore();
   }
 
   function music(c,w,h,u,t,p){
@@ -429,7 +627,7 @@
     if (canvas.height !== H) canvas.height = H;
     clear(canvas);
     const p = clamp(progress);
-    if (p <= (id==="cinema"? .124 : .18) || p >= 1 || !Object.hasOwn(scenes, id)) return;
+    if (p <= (id === 'cinema' ? .124 : id === 'thought' ? .04 : .18) || p >= 1 || !Object.hasOwn(scenes, id)) return;
     const c = canvas.getContext('2d');
     const travel = clamp((p - .18) / .52) + .08 * (1 - exp(-max(0, p - .7) * 24));
     const drift = ease(.18, .54, p);
@@ -439,8 +637,13 @@
     const u = min(h, 1.16 * w);
     c.save();
     c.setTransform(W / w, 0, 0, H / h, 0, 0);
-    if(id==='cinema'){
-      cinema(c,w,h,p,x,y,back);
+    if (id === 'cinema') {
+      cinema(c, w, h, p, x, y, back);
+      c.restore();
+      return;
+    }
+    if (id === 'thought') {
+      thought(c, w, h, p, x, y, back, W, H);
       c.restore();
       return;
     }
@@ -470,7 +673,7 @@
     }
     c.restore();
   }
-  window.AtlasFlight = {draw, clear};
+  window.AtlasFlight = {draw, clear, prime};
 })();
 
 // Inserted synchronously just inside the child's <body>, before its application.
@@ -500,6 +703,7 @@
     clearTimeout(bailout)
     cancelAnimationFrame(job)
     overlay.remove()
+    document.body?.classList.remove('atlas-entering')
     progress=1
     leaving=false
   }
@@ -521,9 +725,37 @@
   function animate(end){
     cancelAnimationFrame(job)
     clearTimeout(bailout)
+    if(id==='thought' && end===1){
+      const holdP=.72, wakeStart=.78
+      const minHoldMs=240, maxHoldMs=1650, wakeMs=420
+      const holdStart=performance.now()
+      let dropStart=0
+      function stepThought(now){
+        if(leaving)return
+        if(!dropStart){
+          const sea=document.getElementById('sea')
+          const fb=document.getElementById('fallback')
+          const waited=now-holdStart
+          const webglReady=sea?.dataset.ready==='true'&&(Number(sea.dataset.landmarks||0)>=2||waited>=950)
+          const ready=webglReady||(fb&&!fb.hidden)
+          frame(holdP)
+          if((ready && waited>=minHoldMs) || waited>=maxHoldMs){
+            dropStart=now
+            window.dispatchEvent(new CustomEvent('atlas-painting-dropin'))
+          }
+          job=requestAnimationFrame(stepThought);return
+        }
+        const wakeK=Math.min(1,(now-dropStart)/wakeMs)
+        frame(wakeStart+(1-wakeStart)*wakeK)
+        if(wakeK>=1)reset()
+        else job=requestAnimationFrame(stepThought)
+      }
+      job=requestAnimationFrame(stepThought)
+      return
+    }
     const start=performance.now(),from=progress
     function step(now){
-      const distance=(now-start)/(end===1?(id==='cinema'?720:id==='music'?1510:1250):1040)
+      const distance=(now-start)/(end===1?(id==='cinema'?720:id==='music'?1510:1250):(id==='thought'?1120:1040))
       const p=end===1?Math.min(1,from+distance):Math.max(seam,from-distance)
       frame(p)
       if(p!==end)job=requestAnimationFrame(step)
@@ -537,13 +769,18 @@
     e?.preventDefault()
     if(leaving)return
     leaving=true
+    document.body?.classList.remove('atlas-entering')
     if(enabled())animate(seam)
     else arrive()
   }
   function enter(){
     if(!enabled())return
+    if(id==='thought'){
+      flight.prime?.('thought')
+      document.body?.classList.add('atlas-entering')
+    }
     frame(seam)
-    bailout=setTimeout(reset,3200)
+    bailout=setTimeout(reset,id==='thought'?5200:3200)
     const reveal=()=>{
       if(!leaving&&overlay.isConnected)animate(1)
     }
@@ -580,27 +817,20 @@
 (() => {
   const sheets = {
     games: [2042,770, [319,390,552], [958,390,552], [1654,385,766]],
-    thought:[2042,770,[326,366,718],[957,366,718],[1628,379,756]],
+    thought:[2042,912,[368,452,720],[959,452,720],[1623,489,838]],
     void:[2172,724,[364,362,720],[1083,362,720],[1803,362,720]],
     music:[2172,724,[382,369,704],[1087,369,704],[1797,369,704]],
   }
   // These sit on top of the engraving. The instrument turns around its hinge
   // and the strings, water and stars move independently of the paper.
   function motion(id, final){
-    if(id==='thought'){
-      const left=final.firstElementChild
-      left.classList.add('leaf-l')
-      const right=left.cloneNode()
-      right.classList.replace('leaf-l','leaf-r')
-      final.append(right)
-    }
     const fx = document.createElementNS('http://www.w3.org/2000/svg','svg')
     fx.setAttribute('class','breath')
     fx.setAttribute('viewBox','0 0 100 100')
     const d = {
       void:'<ellipse rx="20.9" ry="5.4" cx="50" cy="50" transform="rotate(-21 50 50)"/><circle cx="50" cy="50" r="16.5"/>',
       games:'<path d="M41 65Q46 74 43.8 85T45 90M44 64Q48 75 45.4 85T47 90M46 64Q48 77 47.2 88"/><ellipse cx="45" cy="90" rx="12" ry="2.1"/>',
-      thought:'<path d="M50 68 Q37 42 24 38 M50 68 Q65 46 78 44"/>',
+      thought:'<path d="M22 33 Q38 25 53 38 M23 56 Q39 48 56 59 M62 80 Q49 91 34 83"/>',
       music:Array.from({length:5},(_,i)=>'<path d="M'+(40+i*4.6)+' 24q2 8 0 20t0 21" style="animation-delay:-'+(i*.112)+'s"/>').join('')
     }
     fx.innerHTML=d[id];final.append(fx)

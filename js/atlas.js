@@ -11,6 +11,7 @@
   const read=k=>{try{return localStorage.getItem('hrastra.'+k)==='on'}catch{return false}}
   const save=(k,v)=>{try{localStorage.setItem('hrastra.'+k,v?'on':'off')}catch{}}
   let quiet=read('quiet'), audio=read('audio'), active='', trip=null, request=0
+  let keyNav=false, suppressWake='', lastX=NaN, lastY=NaN
   const limited=()=>quiet||systemMotion.matches||!canvas.getContext('2d')
   const rect=el=>el.getBoundingClientRect()
   function options(){
@@ -29,6 +30,7 @@
   $('#close').onclick=()=>directory.close()
   directory.onclick=e=>{if(e.target===directory)directory.close()}
   function warm(link){
+    if(link.id==='thought')window.AtlasFlight?.prime?.('thought')
     if(link.id==='music' && !link.bridge)window.AtlasLake.prime()
     if(link.id==='cinema' && !link.bridge)window.AtlasCinema.prime()
     if((!link.local&&!link.bridge) || prefetched.has(link.id))return
@@ -40,10 +42,44 @@
   }
   function wake(a){
     if(trip||active)return
+    for(const p of nodes.values())if(p!==a)leave(p)
     a.classList.add('awake')
     warm(links.get(a.dataset.id))
   }
   function leave(a){if(!a.classList.contains('flying'))a.classList.remove('awake')}
+  function sleepAll(){for(const p of nodes.values())leave(p)}
+  addEventListener('keydown',e=>{
+    if(['Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))keyNav=true
+  },true)
+  addEventListener('pointerdown',e=>{
+    keyNav=false
+    if(e.pointerType!=='touch'){
+      lastX=e.clientX;lastY=e.clientY
+      const over=e.target?.closest?.('.portal')
+      for(const p of nodes.values())if(p!==over)leave(p)
+    }
+  },true)
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return
+    keyNav=false;lastX=e.clientX;lastY=e.clientY
+    if(trip||active)return
+    const over=e.target?.closest?.('.portal')
+    if(suppressWake && over?.dataset.id!==suppressWake)suppressWake=''
+    for(const p of nodes.values()){
+      if(p!==over && p.classList.contains('awake')){
+        if(document.activeElement===p)p.blur()
+        leave(p)
+      }
+    }
+  },{passive:true})
+  document.documentElement.addEventListener('pointerleave',()=>{suppressWake='';sleepAll()})
+  addEventListener('blur',()=>{suppressWake='';sleepAll()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){suppressWake='';sleepAll()}})
+  addEventListener('pointerup',e=>{
+    if(e.pointerType==='touch'||trip||active)return
+    const over=e.target?.closest?.('.portal')
+    for(const p of nodes.values())if(p!==over && !p.matches(':hover'))leave(p)
+  })
   function addEntry(spec){
     const link={...spec}
     if(link.localExhibit && localHost && link.href==='https://void.hrastra.cc/'){
@@ -54,6 +90,8 @@
     links.set(link.id,link)
     const a=document.createElement('a'), item=document.createElement('a')
     a.className='portal'
+    a.draggable=false
+    a.ondragstart=e=>e.preventDefault()
     for(const target of [a,item]){
       target.href=link.href;target.dataset.id=link.id
       target.setAttribute('aria-label',link.name+' · '+link.motif)
@@ -62,11 +100,20 @@
     const tag=document.createElement('span'),title=document.createElement('strong'),sub=document.createElement('small')
     tag.className='tag';title.textContent=link.name;sub.textContent=link.latin;sub.lang='la'
     tag.append(title,sub);a.append(art(link.id),tag)
-    a.onpointerenter=e=>{if(e.pointerType!=='touch')wake(a)}
-    a.onpointerleave=()=>{if(!a.matches(':focus-visible'))leave(a)}
-    a.onpointerdown=()=>wake(a)
+    a.onpointerenter=e=>{
+      if(e.pointerType==='touch')return
+      if(suppressWake===a.dataset.id)return
+      wake(a)
+    }
+    a.onpointerleave=e=>{
+      if(e.pointerType==='touch')return
+      if(suppressWake===a.dataset.id)suppressWake=''
+      if(document.activeElement===a && !keyNav)a.blur()
+      leave(a)
+    }
+    a.onpointerdown=()=>{keyNav=false;suppressWake='';wake(a)}
     a.onpointercancel=()=>leave(a)
-    a.onfocus=()=>{if(a.matches(':focus-visible'))wake(a)}
+    a.onfocus=()=>{if(keyNav && a.matches(':focus-visible'))wake(a)}
     a.onblur=()=>leave(a)
     const text=document.createElement('em')
     text.textContent=link.latin;item.append(link.name,text)
@@ -98,6 +145,7 @@
           frame.onload=()=>{
             try{
               const doc=frame.contentDocument
+              if(trip&&!trip.reverse&&trip.id==='thought')doc?.body?.classList.add('atlas-entering')
               if(limited()&&doc?.querySelector('#motion[aria-pressed=true]'))doc.querySelector('#motion').click()
               doc?.addEventListener('keydown',e=>{
                 if(e.key==='Escape'&&!doc.querySelector('dialog[open]')&&!doc.body.classList.contains('hide'))back()
@@ -136,6 +184,14 @@
       const lens=rect(dev.querySelector('.projector-lens'))
       draw(canvas,t.id,t.p,lens.left+lens.width/2,lens.top+lens.height/2,t.reverse)
       return
+    }else if(!active && t.id==='thought'){
+      const k=Math.max(0,Math.min(1,(t.p-.01)/.28))
+      const zoom=1+.34*k*k
+      const dx=(innerWidth/2-t.x)*k*k*.38,dy=(innerHeight/2-t.y)*k*k*.38
+      map.style.transform='translate('+(t.x*(1-zoom)+dx)+'px,'+(t.y*(1-zoom)+dy)+'px) scale('+zoom+')'
+      const portal=nodes.get(t.id)
+      portal.style.setProperty('--press',1+.22*k*k)
+      portal.style.opacity=Math.max(0,1-Math.max(0,(t.p-.03)/.065))
     }else if(!active){
       const k=Math.max(0,Math.min(1,(t.p-.06)/.6))
       const zoom=1+1.8*k*k
@@ -148,12 +204,14 @@
   }
   function clean(){
     cancelAnimationFrame(request);trip?.stopSound?.();trip=null
+    try{$('#atlas-painting')?.contentDocument?.body?.classList.remove('atlas-entering')}catch{}
     canvas.style.backgroundColor=''
     map.style.transform='';document.body.classList.remove('travelling')
     if(canvas.getContext('2d'))clear(canvas)
     for(const a of nodes.values()){
       a.classList.remove('awake','flying')
       a.style.removeProperty('--press')
+      a.style.removeProperty('opacity')
     }
     map.inert=folio.inert=false
   }
@@ -163,7 +221,13 @@
     if(id)((id==='music'||id==='cinema'?$('.back'):$('#folio-title'))).focus({preventScroll:true})
     else if(origin){
       const a=nodes.get(origin)
-      a.focus({preventScroll:true});leave(a)
+      const r=rect(a)
+      const parked=a.matches(':hover')||(Number.isFinite(lastX)&&lastX>=r.left-24&&lastX<=r.right+24&&lastY>=r.top-24&&lastY<=r.bottom+80)
+      suppressWake=parked?origin:''
+      if(keyNav){a.focus({preventScroll:true});leave(a)}
+      else if(document.activeElement && document.activeElement!==document.body){
+        document.activeElement.blur?.()
+      }
     }
     $('#status').textContent=document.title
   }
@@ -182,8 +246,47 @@
   function tick(now){
     const t=trip
     if(!t)return
-    const k=Math.max(0,(now-t.start)/t.duration)
     const seam=.68
+    if(!t.external && !t.reverse && t.id==='thought'){
+      const holdP=.72, wakeStart=.78
+      if(!t.held){
+        const k=Math.max(0,(now-t.start)/t.duration)
+        t.p=Math.min(seam,t.from+k)
+        paint(t)
+        if(t.p>=seam){
+          if(!active)show(t.id)
+          t.held=now;t.holdStart=now;t.p=holdP
+        }
+        request=requestAnimationFrame(tick);return
+      }
+      if(!t.dropping){
+        let ready=false
+        try{
+          const doc=$('#atlas-painting')?.contentDocument
+          const sea=doc?.querySelector('#sea')
+          const fb=doc?.querySelector('#fallback')
+          const hasWebgl=sea?.dataset.ready==='true'&&(Number(sea.dataset.landmarks||0)>=2||now-t.holdStart>950)
+          ready=hasWebgl||(fb&&!fb.hidden)
+        }catch{ready=true}
+        const waited=now-t.holdStart
+        if((ready && waited>=240) || waited>=1550){
+          t.dropping=now
+          try{
+            const win=$('#atlas-painting')?.contentWindow
+            win?.dispatchEvent(new CustomEvent('atlas-painting-dropin'))
+          }catch{}
+        }
+        paint(t)
+        request=requestAnimationFrame(tick);return
+      }
+      const wakeK=Math.min(1,(now-t.dropping)/420)
+      t.p=wakeStart+(1-wakeStart)*wakeK
+      paint(t)
+      if(wakeK>=1)settle(t.id,t.id)
+      else request=requestAnimationFrame(tick)
+      return
+    }
+    const k=Math.max(0,(now-t.start)/t.duration)
     t.p=t.reverse?Math.max(0,t.from-k):Math.min(t.external ? seam : 1,t.from+k)
     if(t.external && t.p>=seam){
       paint(t);depart(links.get(t.id));return
@@ -202,9 +305,10 @@
       settle(reverse?'':id,id);return
     }
     const center=restoreCenter(id)
+    if(id==='thought')window.AtlasFlight?.prime?.('thought')
     if(id==='music' && !external && !reverse)window.AtlasLake.prime()
     if(id==='cinema' && !external && !reverse)window.AtlasCinema.prime()
-    trip={id,reverse,external,...center,from,p:from,start:performance.now(),duration:reverse?1040:(id==='cinema'?880:id==='music'?1510:1250)}
+    trip={id,reverse,external,...center,from,p:from,start:performance.now(),duration:reverse?(id==='thought'?1280:1040):(id==='cinema'?880:id==='music'?1510:id==='thought'?1880:1250)}
     if(!reverse&&id==='cinema'&&audio)trip.stopSound=window.AtlasCinema.motor(.66)
     nodes.get(id).classList.add('flying')
     map.inert=folio.inert=true
