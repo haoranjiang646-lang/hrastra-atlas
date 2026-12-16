@@ -33,6 +33,7 @@
     if(link.id==='thought')window.AtlasFlight?.prime?.('thought')
     if(link.id==='music' && !link.bridge)window.AtlasLake.prime()
     if(link.id==='cinema' && !link.bridge)window.AtlasCinema.prime()
+    if(link.id==='games' && !link.bridge)window.AtlasGames?.prime()
     if((!link.local&&!link.bridge) || prefetched.has(link.id))return
     prefetched.add(link.id)
     const el=document.createElement('link')
@@ -129,6 +130,7 @@
     if(active==='thought'&&id!=='thought')$('#atlas-painting')?.remove()
     if(active==='cinema' && id!=='cinema')window.AtlasCinema.remove()
     if(active==='music' && id!=='music')window.AtlasLake.remove()
+    if(active==='games' && id!=='games')window.AtlasGames?.remove()
     active=id
     map.hidden=!!id;folio.hidden=!id
     if(id){
@@ -136,6 +138,7 @@
       folio.dataset.id=id
       if(id==='cinema')window.AtlasCinema.mount(folio,{quiet:limited(),audio})
       else if(id==='music')window.AtlasLake.mount(folio,{quiet:limited()})
+      else if(id==='games')window.AtlasGames?.mount(folio,{quiet:limited()})
       else if(id==='thought'){
         if(!$('#atlas-painting')){
           const frame=document.createElement('iframe')
@@ -218,7 +221,7 @@
   function settle(id,origin){
     clean()
     show(id)
-    if(id)((id==='music'||id==='cinema'?$('.back'):$('#folio-title'))).focus({preventScroll:true})
+    if(id)((id==='music'||id==='cinema'||id==='games'?$('.back'):$('#folio-title'))).focus({preventScroll:true})
     else if(origin){
       const a=nodes.get(origin)
       const r=rect(a)
@@ -308,6 +311,7 @@
     if(id==='thought')window.AtlasFlight?.prime?.('thought')
     if(id==='music' && !external && !reverse)window.AtlasLake.prime()
     if(id==='cinema' && !external && !reverse)window.AtlasCinema.prime()
+    if(id==='games' && !external && !reverse)window.AtlasGames?.prime()
     trip={id,reverse,external,...center,from,p:from,start:performance.now(),duration:reverse?(id==='thought'?1280:1040):(id==='cinema'?880:id==='music'?1510:id==='thought'?1880:1250)}
     if(!reverse&&id==='cinema'&&audio)trip.stopSound=window.AtlasCinema.motor(.66)
     nodes.get(id).classList.add('flying')
@@ -353,7 +357,7 @@
   addEventListener('popstate',sync)
   addEventListener('hashchange',sync)
   addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!directory.open)back()
+    if(e.key==='Escape'&&!directory.open&&!document.querySelector('dialog[open]'))back()
   })
   const returnId=location.hash.match(/^#atlas-out-([a-z]+)$/)?.[1]
   if(nodes.has(returnId)){
